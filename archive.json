@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-12-08T08:59:08.913862+00:00",
+  "timestamp": "2026-12-10T11:59:53.340162+00:00",
   "repo": "cose-wg/draft-ietf-cose-falcon",
   "labels": [
     {
@@ -543,6 +543,46 @@
           "body": "",
           "createdAt": "2026-03-11T12:30:01Z",
           "updatedAt": "2026-03-11T12:30:01Z",
+          "comments": []
+        }
+      ]
+    },
+    {
+      "number": 10,
+      "id": "PR_kwDOQAiVA88AAAABVkydDA",
+      "title": "Move requested FN-DSA COSE algorithm values to -59 and -60",
+      "url": "https://github.com/cose-wg/draft-ietf-cose-falcon/pull/10",
+      "state": "OPEN",
+      "author": "OR13",
+      "authorAssociation": "COLLABORATOR",
+      "assignees": [],
+      "labels": [],
+      "body": "Request COSE algorithm value `-59` for FN-DSA-512 and `-60` for FN-DSA-1024. These follow the `-54` through `-58` values requested in Section 7.2 of the JOSE composite signatures draft. Both proposed values are currently unassigned in the COSE Algorithms registry. [Composite signatures draft](https://datatracker.ietf.org/doc/html/draft-ietf-jose-pq-composite-sigs-07#section-7.2) \u00b7 [COSE Algorithms registry](https://www.iana.org/assignments/cose/cose.xhtml#algorithms)\n\nUpdate the algorithm table, IANA registration requests, and COSE examples. Changing a COSE Sign1 protected header changes the signed bytes, so regenerate both signatures with the existing example keys and the original Falcon format used by the current examples.\n\nBuilt the text and HTML drafts with `make` using the installed RFC tools. Verified both regenerated signatures with PQClean Falcon via `pqcrypto`, including rejection when checked against the old protected headers.\n",
+      "createdAt": "2026-12-09T21:44:33Z",
+      "updatedAt": "2026-12-09T21:59:46Z",
+      "baseRepository": "cose-wg/draft-ietf-cose-falcon",
+      "baseRefName": "main",
+      "baseRefOid": "d72233255cb7f582570125f4893e61d5e565a92f",
+      "headRepository": "cose-wg/draft-ietf-cose-falcon",
+      "headRefName": "update-fn-dsa-cose-assignments",
+      "headRefOid": "ed62bef6c09c739bfc6e7da519da67a14307ea04",
+      "closedAt": null,
+      "mergedAt": null,
+      "mergedBy": null,
+      "mergeCommit": null,
+      "comments": [],
+      "reviews": [
+        {
+          "id": "PRR_kwDOQAiVA88AAAABdbjlfA",
+          "commit": {
+            "abbreviatedOid": "ed62bef"
+          },
+          "author": "selfissued",
+          "authorAssociation": "NONE",
+          "state": "APPROVED",
+          "body": "",
+          "createdAt": "2026-12-09T21:59:46Z",
+          "updatedAt": "2026-12-09T21:59:46Z",
           "comments": []
         }
       ]
