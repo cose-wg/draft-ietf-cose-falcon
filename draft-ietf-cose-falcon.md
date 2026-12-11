@@ -108,10 +108,28 @@ informative:
     doi: 10.1145/2930889.2930923
     organization: "Association for Computing Machinery (ACM)"
     address: "New York, NY, USA"
+  FGGJK26:
+    title: "A Closer Look at Falcon"
+    author:
+      - ins: P.-A. Fouque
+        name: Pierre-Alain Fouque
+      - ins: P. Gajland
+        name: Phillip Gajland
+      - ins: H. de Groote
+        name: Hubert de Groote
+      - ins: J. Janneck
+        name: Jonas Janneck
+      - ins: E. Kiltz
+        name: Eike Kiltz
+    date: 2026-03
+    seriesinfo:
+      "Cryptology ePrint Archive": "Paper 2024/1769"
+    refcontent: "Full version of a paper in the proceedings of EUROCRYPT 2026"
+    target: https://eprint.iacr.org/2024/1769
 
 --- abstract
 
-This document specifies JSON Object Signing and Encryption (JOSE) and CBOR Object Signing and Encryption (COSE) serializations for FFT (fast-Fourier transform) over NTRU-Lattice-Based Digital Signature Algorithm (FN-DSA), a Post-Quantum Cryptography (PQC) digital signature scheme defined in US NIST FIPS 206 (expected to be published in late 2026 early 2027).
+This document specifies JSON Object Signing and Encryption (JOSE) and CBOR Object Signing and Encryption (COSE) serializations for FFT (fast-Fourier transform) over NTRU-Lattice-Based Digital Signature Algorithm (FN-DSA), a Post-Quantum Cryptography (PQC) digital signature scheme that US NIST is standardizing as FIPS 206.
 
 It does not define new cryptographic primitives; rather, it specifies how existing FN-DSA mechanisms are serialized for use in JOSE and COSE. This document registers signature algorithms for JOSE and COSE, specifically `FN-DSA-512` and `FN-DSA-1024`.
 
@@ -119,23 +137,21 @@ It does not define new cryptographic primitives; rather, it specifies how existi
 
 # Introduction
 
-This document specifies JSON Object Signing and Encryption (JOSE) and CBOR Object Signing and Encryption (COSE) serializations for FFT (fast-Fourier transform) over NTRU-Lattice-Based Digital Signature Algorithm (FN-DSA), a Post-Quantum Cryptography (PQC) digital signature scheme defined in US NIST FIPS 206 (expected to be published in late 2026 early 2027).
+This document specifies JSON Object Signing and Encryption (JOSE) and CBOR Object Signing and Encryption (COSE) serializations for FFT (fast-Fourier transform) over NTRU-Lattice-Based Digital Signature Algorithm (FN-DSA), a Post-Quantum Cryptography (PQC) digital signature scheme that US NIST is standardizing as FIPS 206 {{USNIST.FIPS.206}}. At the time of writing, FIPS 206 has not yet been published.
 
-FN-DSA (formerly known as Falcon) is a lattice-based digital signature scheme based on the GPV hash-and-sign framework {{GPV08}}, instantiated over NTRU lattices with fast Fourier sampling techniques {{DP16}}. The core hard problem underlying FN-DSA is the SIS (Short Integer Solution) problem over NTRU lattices.
-
-FN-DSA (formerly known as Falcon) is a digital signature algorithm based on lattice mathematics.
-It follows the hash-and-sign design introduced by Gentry, Peikert, and Vaikuntanathan {{GPV08}}.
-FN-DSA operates on NTRU lattices and uses fast Fourier techniques {{DP16}} to make signature generation compact and efficient.
-The security of the scheme relies on the hardness of solving certain lattice problems, in particular the Short Integer Solution (SIS) problem.
+FN-DSA (formerly known as Falcon) is a lattice-based digital signature scheme.
+It follows the hash-and-sign design introduced by Gentry, Peikert, and Vaikuntanathan {{GPV08}}, instantiated over NTRU lattices.
+FN-DSA uses fast Fourier sampling techniques {{DP16}} to make signature generation compact and efficient.
+The security of FN-DSA relies on the hardness of the NTRU-ISIS problem, an inhomogeneous variant of the Short Integer Solution problem over NTRU lattices {{FGGJK26}}.
 
 FN-DSA offers:
 
-- Post-quantum security under the assumption that NTRU-SIS remains hard.
+- Post-quantum security under the assumption that NTRU-ISIS remains hard.
 - Compactness in key and signature size.
 - Efficient operations (roughly O(n log n)).
 - A requirement for careful implementation to avoid side-channel leakage (notably Gaussian sampling must be constant-time where applicable).
 
-The sizes of public key, private key, and signature for the parameter sets are the same as in the original Falcon specification:
+The sizes of public key, private key, and signature for the parameter sets are the same as in the original Falcon specification. The signature size is that of the fixed-length (padded) signature encoding:
 
 | Parameter Set | Signature size (bytes) | Public Key size (bytes) | Private Key size (bytes) |
 |---------------|-------------------------|---------------------------|----------------------------|
@@ -167,15 +183,21 @@ This document introduces the registration of the following algorithms in {{-IANA
 
 | Name       | alg | Description |
 |-------------|------|-------------|
-| FN-DSA-512  | TBD1 (-59) | CBOR Object Signing Algorithm for FALCON512 |
-| FN-DSA-1024  | TBD2 (-60) | CBOR Object Signing Algorithm for FALCON1024 |
+| FN-DSA-512  | TBD1 (-59) | CBOR Object Signing Algorithm for FN-DSA-512 |
+| FN-DSA-1024  | TBD2 (-60) | CBOR Object Signing Algorithm for FN-DSA-1024 |
 {: #cose-algorithms align="left" title="COSE Algorithms for FN-DSA"}
+
+FN-DSA signatures have a fixed size. The signature value carried in a JWS or in a COSE signature structure uses the fixed-length (padded) signature encoding and is always 666 bytes long for FN-DSA-512 and 1280 bytes long for FN-DSA-1024 (see {{key-sizes}}). The variable-length signature encoding of the original Falcon specification is not used.
 
 # FN-DSA Keys
 
 The FN-DSA Algorithm Family uses the Algorithm Key Pair (AKP) key type, as defined in Section 3 of {{-ML-DSA}}.
 
-The specific algorithms for FN-DSA, such as FALCON512 and FALCON1024, are defined in this document and are used in the `alg` value of an AKP key representation to specify the corresponding algorithm.
+The specific algorithms for FN-DSA, FN-DSA-512 and FN-DSA-1024, are defined in this document and are used in the `alg` value of an AKP key representation to specify the corresponding algorithm.
+
+The public key parameter (`pub` in a JWK, label -1 in a COSE_Key) contains the encoded FN-DSA public key and the private key parameter (`priv` in a JWK, label -2 in a COSE_Key) contains the encoded FN-DSA private key, as defined in {{USNIST.FIPS.206}}. Their sizes are listed in {{key-sizes}}.
+
+This differs from the use of the AKP key type for ML-DSA in {{-ML-DSA}}, where the private key parameter carries the seed from which the private key is derived. For FN-DSA, the private key parameter is not a seed: it MUST contain the encoded private key. The expanded form of the private key that an implementation may compute for signing (for example, the FFT representation of the basis or the LDL tree) is out of scope for this document.
 
 Thumbprints for FN-DSA keys are computed according to the process described in Section 6 of {{-ML-DSA}}.
 
@@ -259,7 +281,7 @@ The following completed registration templates are provided as described in {{RF
 
 * Name: FN-DSA-512
 * Value: TBD1 (requested assignment -59)
-* Description: CBOR Object Signing Algorithm for FALCON512
+* Description: CBOR Object Signing Algorithm for FN-DSA-512
 * Capabilities: `[kty]`
 * Change Controller: IETF
 * Reference: RFC XXXX
@@ -269,7 +291,7 @@ The following completed registration templates are provided as described in {{RF
 
 * Name: FN-DSA-1024
 * Value: TBD2 (requested assignment -60)
-* Description: CBOR Object Signing Algorithm for FALCON1024
+* Description: CBOR Object Signing Algorithm for FN-DSA-1024
 * Capabilities: `[kty]`
 * Change Controller: IETF
 * Reference: RFC XXXX
@@ -304,6 +326,8 @@ The following completed registration templates are provided as described in {{RF
 
 # Examples
 
+At the time of writing, {{USNIST.FIPS.206}} had not been published. The examples in this appendix illustrate the JOSE and COSE serializations only; they are not FN-DSA test vectors. The COSE examples were generated with an implementation of the round 3 version of Falcon, using the fixed-length (padded) signature encoding, and are not expected to match the output of an implementation of {{USNIST.FIPS.206}}. The examples will be replaced once test vectors for {{USNIST.FIPS.206}} are available.
+
 ## JOSE
 
 ### Key Pair
@@ -332,7 +356,7 @@ The following completed registration templates are provided as described in {{RF
 
 ~~~
 {
-  "kid: "clpwZ...RWYU9CUF",
+  "kid": "clpwZ...RWYU9CUF",
   "alg": "FN-DSA-512",
   "typ": "JWT"
 }
@@ -681,28 +705,27 @@ h'0a81ad206a1c49a981cafbb70f15c6bec2b033e468488518b388088172142cf1
   / unprotected / {},
   / payload / h'66616b65',
   / signature /
-h'39d221fb60bbfd07630b94edde9498705efd465928cd81317f3cbd077888d2
-  179622532b9b90442d070c66cd4e3c57554d823dafda285cc26de1d71bcb46
-  6d4c42f355a81d75e342b50994fd91891dcfa3ad0373a889ef267d06748954
-  be015994ea0f75b9d916280c11fe92e172a5974b5049b319424af66ce6d385
-  2a8cc333adc9e6cf8c621703127c71d2c6a15c9863b538942cb25a220359ce
-  34ac1411041af914f9a645127dde68cf300b765f9c4c4d310ad62245f76d3d
-  e5202ee57f34b02490caec4d69d4f24edcb138f56a32dc0dfed08b408e1e67
-  6cf8cbc82212c3eb1c976f3cdaa46f8fd612b09644b65b0bd5a08c8206edb3
-  f4384bcae0c7b0b37fbf2b8cd875647508019d4b1def36d88b9bd9edc66520
-  afbc7f25214adaf7d81cfa3356b8a5c8b93d321e39d35b9135f0452abd3750
-  91de6af9b84619b56af28b454e3daeaadecfd8a37124262cc086903e39e9a2
-  d0268a8a7ded78bca7f715fc6aca5a99c7a4e41f851d2260a7ad594199a477
-  161329de6a24dae97b91016a79ceec4b04ad60a1be8718ced156c51a24d7aa
-  3814e922bd227da839ff6ea24cc30a6508c040bed567d6fdc3fd366eabc795
-  c66be9edcb4e8cb6f778acd9c1309a24d51752f331626ff793b4744761e0ad
-  dfb0cf072294dbb1dbed188618393787db493b2c6d38db41a71bce5716f395
-  a1b296d52fbaa92afef57d4239a883ed02ae73ef48a6923c8ec9d8a533cb06
-  4adfab3ad0c2551cfdfd1b39e46de3d4be173f68859d242d935149fa2bb175
-  208c897eaca21f7913e14f5a2f0c2455a76721c1cdf8df572576131763c80a
-  7585403e1e189cadea73b7d015699991f1e7cb0e3d26378b8d0e759e3948b5
-  ae61a46c6947eb9ad2a99cf8d98d20766cb239354e129271047237a63251bc
-  d5c21ed4a21880'
+h'39b54040b62dc6ccaddfb5aaaf7ed2bc4f0a492743641dd990fd34469d14f6ae
+  acfe4c1e8d3b2e860bcd22299ff1edaee6b12da4e25a92fe219548e9382e4c6e
+  b88c077cf2c721391e8a81a0724b1c64c9b9adb5554f52da0a5d39e0ece01d76
+  1376b8a1498ad7712449c76bea6ceb30c6916ec912d8027bfaa5e08daedae509
+  47c9928fe6ddf055bd4e0d26dabe9facad72871339b1aaaa78e14d5bd886c277
+  3ef3648c7412817e731a5b043d3ee7908d9a8e4c3bdab57995a8a96eb3bb1eb8
+  a40692e09d1206c092c1b8ecdf961bd25453fccd2ed74de85e35a521daf115dd
+  35f3ace334ce1eebf3ad6b102def0e4dc1d119691e6b7775a9f351e3c35a4873
+  dba6a8e7c55b8bbb050188442475aa5b7c82f62db3b6d24e8bb2695043f43653
+  3691b7aa668f2104922c4d46ff89d2ba11240d53709bc13193647d460e48dd92
+  c55b130ba746f45e2643984cb5f833aecf7e0bda352130979247c23ef377eb0c
+  f9fcd4feaab172e753bdfc9ab7f990a9ee179a4e71797798744e7785b9e5b43c
+  cfa5bf603cf4ec2bd719a572532e9a2ff03e4ffe96ac8763650eda8cc4280a6e
+  e8dfc6baa2aeeccd67d9488c910990a1b0dfe38d3ddc30f4487286ceed1ac904
+  de6b514365f3bb8bfbaa8ff62cb1270530864a90ede739b36cccfe61b25de591
+  e875396cecca5379625ff1eb50beb2f93c4e8569d499f691cab9ed5de9bc7e3d
+  2f894ef96a615dccb7fc8454e275fb69973db5a63289aee305f4de26f0294409
+  4b9291bdac48cea628aa3f2562d99aa479925bf910182665136d294b7c85b6da
+  cdedf8a6e17d49b17975998d36e54ee76bca3f153e747de15bf13dcffd492027
+  5ec7389a639dee1dbb55a7d445bc3893fe829518dc86b72c6c19a415c89a2e23
+  46969c47ab10a4db24f0c3848000000000000000000000000000'
 ])
 ~~~~
 {: #FN-DSA-512-cose-sign-1-diagnostic title="Example FN-DSA-512 COSE Sign1"}
@@ -715,48 +738,46 @@ h'39d221fb60bbfd07630b94edde9498705efd465928cd81317f3cbd077888d2
   / unprotected / {},
   / payload / h'66616b65',
   / signature /
-h'3a33c18ded977a4705f7540a89a42cfaa095302bb94e609f9dd4071fba09cd
-  e67aca017a2b4d8f72bfebaae81bef82ebc77ce102c90449b5baffd6b06052
-  c318abd8f1281c534ae7be06402b166c1ac78f35cf0459f1dd6afcc7db0ea2
-  a3454d1b4aec3c4545e1775a283f77736dcb3456d8294d55aba92969d919d6
-  a9fca2f729d58c8f1a7f429ada346cfce60f5a43e40f2e1f1c20cd1b658dd8
-  f27eebd36fe9810b8250b56a1b3609dc440967537f8a8fc426911621967b4b
-  21d7619ac861acccf1ca2bec9b2dddd894bc95ebe4369f7a9b01d04a5c7e71
-  fc53bbb6ca4df74a4d3755a439817a1e19acfb368ec94ef9497a59d454fa52
-  d55cba3507eca749ea21fcefda612bdeac8e607bb9e61f4038313ac38cbe4a
-  29b30766fff1a13170c96ead982826264e84b5b4dced3b3296481f973df999
-  cf9807a4f1d125093322b9e1116270a4c0281604474ff18ae92caa24694131
-  f365597d335f7a84ecfb4e9154daf5cd6eb20c631b49fee9900c9a22b8bb97
-  98d56edd2d5e98d5e61dd1492e6a2e571a68936438cb3d2b640b3056119891
-  0d87a25dd87473898753e11d664129fa39aea3cb30d81c5c9308b0b2b0a4d1
-  43e29c9c91004ab306df08cd85711fcc9e1caeb0e5e0a534d5c559e6c5da16
-  e240d34c1e3773f55458bf4bee862cdbbdc875e1c1cf29252f244f5b48e9e0
-  d230bb06578e644fbbf9b5fb277d3d6c3ebcf3e2a414125714a86b4939aa2e
-  ffe32fb4a0646410a260d142b1a81a3e9f4660db58cbd6eeb9f4891d8689e4
-  575b9cc29a8cd5d0a8ade673ad75e24a42d06f71489c21b364fb479af918fc
-  6fa00a7d05b68dc4f35904ad07228ccd61884f14bfa1c363f904d78edd1876
-  130cd0a1393203c74026bf0f733a8ed5f512b6384df66d2e7320bbd0501a71
-  adbc40d0efaeef5cd0cf377d8428a55c64fc69a7ef70d9a644dba13cb4d218
-  ee0e65e8f2366d16c50434ac4adf6bf42ded95394c4056d5f1f2cf25baa78f
-  7db8a86bf29b5852351271ef48064d3279a35204f9467ebcfe877a5e430d12
-  a91a667f7471f4dffa664671885d3752a9e6ed89b6e40f343751a5f3d2635e
-  ad0695455c3f549420b292e792ac499b01807820ec5cef5a8bab095950615c
-  e93416d9a58859337386d5ee34b63e59ecf2611a7cc9ccc59214377ae8a62d
-  0a690e3ad4ba320cd6313947fa0460d53447848b47255f22e2f05f4deb2ee0
-  30da0c22eb09271c07cdd959133429a947374680be6e538a065f06dc189692
-  1892b810c9734482ee7146ba14af9542386ee73856d0e5dbe471dc69d5f220
-  3968dbd535f0ff327d4fea8b20cbcdfb593a5fba43c646e8d6ab04a72ed1a0
-  489ca1b532d144714a9fe8e030c6f21ecd372b7a406688998a37af2c268b52
-  ce7449d377b3eec9f8dabce67a44214f8e4d12d4d4340b094f3c8e9d828d04
-  c3a1cab3047ee9d446e15fe5f33634cf3397838110759b4691b6dd45d59c40
-  552f76ab18a512140469ab2cc6fbe8fff3a2bc410a99bcca530d8b47dc956d
-  4eacb7b0f94e93ed9c7f9bbf8fbe977e62253618fc4488a8d927ce56f16b59
-  6f425b225ce43ce25b0938aa26819c8a330c8284d8aa50b63ffbb2741f858d
-  a27fa04318cd98bc5d1d9f6f60fe0406a4e97a915a1b71c54d98bdb90560e5
-  531d79744de1b9dadbb9a1ffb7f3fd89472f799473c6230380ecb75289153b
-  1ffa891fdf766d76f46c16852246c79e34aa32bfee5d0c7f004160cc81af41
-  7a4d25f73beaac5290a6bd49c691d54feab9cff1e81b1eadd1af698a629734
-  4814'
+h'3a07afb34ca40ac1445ccf23d701006df9b984277bae8073286d3ecea6c3f5fa
+  d9737533c012b7d9d85c884dd9f404fda02e1dc4ca515e7d2d196c66fb9c3dee
+  3d08c1c0dae9af00803c533e8318f475793b3d3d694ad73165ee77b895b83bc4
+  c548736fb086659eaab43f48e79d7aa6e262e31b87beab51fbf23f3e8c1dc455
+  ac7adac23537a3db253fb63717c94b47dfd51e13b86be6b7dd2d7f8701def9b4
+  d7be9718f030f8ac376eefaf46b296550bf72a5d25030cd1ec4f5e1735152525
+  ffb49eaa99579fa3ca5d7df0e384d5c21d9438a84375a50af46b4ebc74569968
+  260d7eebc02a39bda5ae671087e25d8a3dd90159b58622339a54cb1ee680eada
+  db9854b6b9c46864a745dd953b3a0edfad01b9a7093ad983c41b1f551947432b
+  56976f153cc971f8a48c68dd671b1c43f752747488b71bee24fcf013b306da2c
+  ec291589bc6889d7332df976879b1ddb23e56a7dc924e966caa2acb47b2cf8e7
+  706c741f0a97765253574f517348cb2fb09e691ba4615991b627892af11b0ddf
+  a98143f8b612bcd4d5f95421e1d4c713886fc59390146f7642776b53196cd309
+  896df9ca912f77c78e059cc733340a4625bb4f50a87e8b14abde2a3feb919bc8
+  a6d79d9239164c750ae95c92498217344df52b5b0e7428263727a5223b375d83
+  7362d08132fea4983a1a6b16e3942b4bc6fa747aff7c59d996483491ac6c25bd
+  f3326ea6573eb262fdebdf65da16a235082678151754a6d3b352ebe12aad27f0
+  999668814a99f3557d232e439c7062b699542e9284203c03facd224b723a5c70
+  9687fbfce93b6f7ed616d8deaf13c73546354c4482b48b4b72194ccdbdcf8d75
+  76ce4de7eb7dc347e810064e56fd13f7fb66ba345a84db15c4a3c20c2782cd9f
+  d6a5e703234288e67de77376c1387f4095e709c24937e2c96297d92edc9f79a2
+  2a2deaa7458e9357fa5e879006e5e2463b2885c9f8eea31f1a0c1de38c73e129
+  56dafb87755d89ce8e2272a90971f9fbe4179e94adce2f194e7ec1cad6287124
+  161192327e19d35515c57065af9dcf6942e221695c29af95a7087bb59322683d
+  4110200e3a5cfb3b512e0f6eac883cecf2ebaa6160283b15f61dd65318d8693c
+  ba8e3356b5f3d29a5cb53058fddf5a05c6adf165d98c8cf094354d706b95a4f0
+  7f758c6b10ea40b5ec9f4a93397e3cf09e9fdb66de1652b6d99f2f549acd55a3
+  bed1e7c19ae2a95cac2b14c42edafe19c31b63e79bc0ecd1662193d326cbe9d1
+  c9f4d85619db7c341d8eaeb3f9d58d3a6d6d2b18486426725098c9909f4d43d4
+  e6b429e99b608f0210f4b9f139653c959206f14caad79f8b0e97e7eb9eea14b7
+  f08fc19b3e713e4a9ea14d599a5830ec495ad2d04152672b798a7db5488f59ab
+  8cd7f00d997ed2a4d13d7d7e65d8b95af2b11e8753276acbe360f689e4c6df2a
+  c3c5944b995d66a193e382de494306dd55e2ee2cc9b346a0c685d843e1507555
+  87ca319a36ba20ac74588212ddd6d3a49e86dfeb50468359e68e43c6697525b4
+  76113ce8c5760b87a8d2b1caee29a25f74acc431962c34380e48951847810c13
+  bd0378cf12cffdc1818df0b1fda75129b0da85e30383913a652b06e62abb2621
+  ba8ca0e6164a9f25aeb4f167eca7f3f7f1122aacd9bd218efe8968343ab71cbe
+  e17e483b5cd715e9bdb6c8cf2ed12aa99e5466069f3721e97523dd675260bbb4
+  4812147e1f2f9c25aea85567ff86cadf769515bfd3a46e7e6a0eb0841ec9e617
+  b95ad6dcd166d5cb7517bba28d04bee37e70aa8e5abb15521000000000000000'
 ])
 ~~~~
 {: #FN-DSA-1024-cose-sign-1-diagnostic title="Example FN-DSA-1024 COSE Sign1"}
@@ -765,4 +786,4 @@ h'3a33c18ded977a4705f7540a89a42cfaa095302bb94e609f9dd4071fba09cd
 # Acknowledgments
 {:numbered="false"}
 
-We would like to especially thank David Balenson for careful review of approaches taken in this document. We would also like to thank Michael B. Jones for guidance in authoring.
+We would like to especially thank David Balenson for careful review of approaches taken in this document. We would also like to thank Michael B. Jones for guidance in authoring. We thank Kris Kwiatkowski for the detailed review of this document and the suggestions for improving it. We also thank Scott Fluhrer, Russ Housley, Ilari Liusvaara, John Preuß Mattsson, Brendan Moran, and Michael Richardson for their review comments and feedback on the mailing list.
